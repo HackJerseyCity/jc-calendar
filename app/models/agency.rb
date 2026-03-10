@@ -17,7 +17,8 @@ class Agency < ApplicationRecord
   end
 
   SCRAPER_REGISTRY = {
-    "jersey-city-redevelopment-agency" => "Scrapers::JcraScraper"
+    "jersey-city-redevelopment-agency" => "Scrapers::JcraScraper",
+    "jc-planning-board" => "Scrapers::JcPlanningBoardScraper"
   }.freeze
 
   def scraper_class

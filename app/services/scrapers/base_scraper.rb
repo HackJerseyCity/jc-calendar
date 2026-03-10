@@ -37,6 +37,31 @@ module Scrapers
       Nokogiri::HTML(response.body)
     end
 
+    def fetch_json(url, method: :get, body: nil, headers: {})
+      uri = URI(url)
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = uri.scheme == "https"
+      http.open_timeout = 10
+      http.read_timeout = 30
+
+      case method
+      when :get
+        request = Net::HTTP::Get.new(uri)
+      when :post
+        request = Net::HTTP::Post.new(uri)
+        request.body = body.is_a?(String) ? body : body.to_json
+      end
+
+      headers.each { |k, v| request[k] = v }
+      request["Accept"] ||= "application/json"
+      request["Content-Type"] ||= "application/json" if method == :post
+
+      response = http.request(request)
+      raise "HTTP #{response.code} fetching #{url}" unless response.is_a?(Net::HTTPSuccess)
+
+      JSON.parse(response.body)
+    end
+
     def run_scrape(job_type)
       @log = agency.scrape_logs.create!(
         job_type: job_type,
