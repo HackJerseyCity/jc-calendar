@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Admin — JC Calendar" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="admin-body">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner" class="admin-header">
+      <nav aria-label="Admin navigation">
+        <div class="nav-container">
+          <a href="<%= admin_root_path %>" class="nav-brand">JC Calendar Admin</a>
+          <ul class="nav-links">
+            <li><%= link_to "Dashboard", admin_root_path %></li>
+            <li><%= link_to "Agencies", admin_agencies_path %></li>
+            <li><%= link_to "Public Site", root_path %></li>
+            <% if session[:admin_user_id] %>
+              <li><%= button_to "Sign Out", sign_out_path, method: :delete, class: "nav-btn" %></li>
+            <% end %>
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" role="main" class="admin-main">
+      <% if flash[:notice] %>
+        <div class="flash flash-notice" role="status"><%= flash[:notice] %></div>
+      <% end %>
+      <% if flash[:alert] %>
+        <div class="flash flash-alert" role="alert"><%= flash[:alert] %></div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <%= link_to "Agencies", admin_agencies_path %> &rsaquo; <%= @agency.name %>
+</nav>
+
+<div class="section-header">
+  <h1><%= @agency.name %></h1>
+  <div class="actions">
+    <%= link_to "Edit", edit_admin_agency_path(@agency), class: "btn btn-sm" %>
+    <%= button_to "Scrape Now", scrape_now_admin_agency_path(@agency), class: "btn btn-primary" %>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-number"><%= @event_count %></span>
+    <span class="stat-label">Events</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number"><%= @agenda_count %></span>
+    <span class="stat-label">Documents</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number">
+      <% if @agency.scrape_enabled? %>Enabled<% else %>Disabled<% end %>
+    </span>
+    <span class="stat-label">Auto-Scraping</span>
+  </div>
+</div>
+
+<dl class="detail-list">
+  <dt>Website</dt>
+  <dd><%= @agency.url.present? ? link_to(@agency.url, @agency.url, target: "_blank", rel: "noopener noreferrer") : "—" %></dd>
+
+  <dt>Calendar URL</dt>
+  <dd><%= @agency.calendar_url.present? ? link_to(@agency.calendar_url, @agency.calendar_url, target: "_blank", rel: "noopener noreferrer") : "—" %></dd>
+
+  <dt>Documents URL</dt>
+  <dd><%= @agency.documents_url.present? ? link_to(@agency.documents_url, @agency.documents_url, target: "_blank", rel: "noopener noreferrer") : "—" %></dd>
+
+  <dt>Last Scraped</dt>
+  <dd><%= @agency.last_scraped_at ? time_ago_in_words(@agency.last_scraped_at) + " ago" : "Never" %></dd>
+</dl>
+
+<section aria-labelledby="logs-heading">
+  <h2 id="logs-heading">Scrape History</h2>
+
+  <% if @scrape_logs.any? %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Type</th>
+          <th scope="col">Status</th>
+          <th scope="col">Found</th>
+          <th scope="col">Created</th>
+          <th scope="col">Updated</th>
+          <th scope="col">Duration</th>
+          <th scope="col">Started</th>
+          <th scope="col">Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @scrape_logs.each do |log| %>
+          <tr>
+            <td><%= log.job_type %></td>
+            <td>
+              <span class="badge badge-<%= log.success? ? 'success' : 'error' %>">
+                <%= log.status %>
+              </span>
+            </td>
+            <td><%= log.items_found %></td>
+            <td><%= log.items_created %></td>
+            <td><%= log.items_updated %></td>
+            <td><%= log.duration ? "#{log.duration.round(1)}s" : "—" %></td>
+            <td>
+              <% if log.started_at %>
+                <time datetime="<%= log.started_at.iso8601 %>">
+                  <%= log.started_at.strftime("%b %-d, %Y %-I:%M %p") %>
+                </time>
+              <% end %>
+            </td>
+            <td class="error-text"><%= log.error_message&.truncate(100) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No scrape logs yet.</p>
+  <% end %>
+</section>

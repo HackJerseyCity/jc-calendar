@@ -1,0 +1,44 @@
+<div class="section-header">
+  <h1>Agencies</h1>
+  <%= link_to "Add Agency", new_admin_agency_path, class: "btn btn-primary" %>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Scraping</th>
+      <th scope="col">Events</th>
+      <th scope="col">Documents</th>
+      <th scope="col">Last Scraped</th>
+      <th scope="col">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @agencies.each do |agency| %>
+      <tr>
+        <td><%= link_to agency.name, admin_agency_path(agency) %></td>
+        <td>
+          <% if agency.scrape_enabled? %>
+            <span class="badge badge-success">Enabled</span>
+          <% else %>
+            <span class="badge badge-muted">Disabled</span>
+          <% end %>
+        </td>
+        <td><%= agency.events.count %></td>
+        <td><%= agency.agenda_items.count %></td>
+        <td>
+          <% if agency.last_scraped_at %>
+            <%= time_ago_in_words(agency.last_scraped_at) %> ago
+          <% else %>
+            Never
+          <% end %>
+        </td>
+        <td class="actions">
+          <%= link_to "Edit", edit_admin_agency_path(agency), class: "btn btn-sm" %>
+          <%= button_to "Scrape Now", scrape_now_admin_agency_path(agency), class: "btn btn-sm" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

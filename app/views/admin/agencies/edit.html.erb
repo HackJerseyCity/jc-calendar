@@ -1,0 +1,8 @@
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <%= link_to "Agencies", admin_agencies_path %> &rsaquo;
+  <%= link_to @agency.name, admin_agency_path(@agency) %> &rsaquo; Edit
+</nav>
+
+<h1>Edit <%= @agency.name %></h1>
+
+<%= render "form", agency: @agency %>

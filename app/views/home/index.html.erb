@@ -1,0 +1,87 @@
+<% content_for(:title, "JC Calendar — Jersey City Agency Meetings & Agendas") %>
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container">
+    <h1 id="hero-heading">Jersey City Agency Calendar</h1>
+    <p>Public meetings, agendas, and documents from Jersey City government agencies — all in one place.</p>
+  </div>
+</section>
+
+<div class="container home-grid">
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Upcoming Meetings</h2>
+
+    <% if @upcoming_events.any? %>
+      <ul class="event-list">
+        <% @upcoming_events.each do |event| %>
+          <li class="event-card">
+            <div class="event-date">
+              <span class="event-month"><%= event.starts_at.strftime("%b") %></span>
+              <span class="event-day"><%= event.starts_at.strftime("%-d") %></span>
+            </div>
+            <div class="event-details">
+              <h3>
+                <% if event.source_url.present? %>
+                  <a href="<%= event.source_url %>" target="_blank" rel="noopener noreferrer">
+                    <%= event.title %>
+                    <span class="sr-only">(opens in new tab)</span>
+                  </a>
+                <% else %>
+                  <%= event.title %>
+                <% end %>
+              </h3>
+              <p class="event-meta">
+                <span class="event-agency"><%= link_to event.agency.name, agency_path(event.agency) %></span>
+                <% if event.starts_at %>
+                  <time datetime="<%= event.starts_at.iso8601 %>">
+                    <%= event.starts_at.strftime("%A, %B %-d, %Y at %-I:%M %p") %>
+                  </time>
+                <% end %>
+              </p>
+              <% if event.location.present? %>
+                <p class="event-location"><%= event.location %></p>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>No upcoming meetings scheduled. Check back soon.</p>
+    <% end %>
+  </section>
+
+  <aside aria-labelledby="agendas-heading">
+    <h2 id="agendas-heading">Recent Documents</h2>
+
+    <% if @recent_agendas.any? %>
+      <ul class="agenda-list">
+        <% @recent_agendas.each do |item| %>
+          <li class="agenda-card">
+            <a href="<%= item.document_url %>" target="_blank" rel="noopener noreferrer">
+              <%= item.title %>
+              <span class="sr-only">(opens in new tab, PDF)</span>
+            </a>
+            <span class="agenda-meta">
+              <%= item.agency.name %>
+              <% if item.published_on %>
+                &middot; <%= item.published_on.strftime("%b %Y") %>
+              <% end %>
+              <% if item.category %>
+                &middot; <span class="badge"><%= item.category.capitalize %></span>
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>No documents available yet.</p>
+    <% end %>
+
+    <h2 id="agencies-heading">Agencies</h2>
+    <ul class="agency-list">
+      <% @agencies.each do |agency| %>
+        <li><%= link_to agency.name, agency_path(agency) %></li>
+      <% end %>
+    </ul>
+  </aside>
+</div>

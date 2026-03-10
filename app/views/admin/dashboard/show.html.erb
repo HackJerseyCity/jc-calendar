@@ -1,0 +1,105 @@
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-number"><%= @agencies.size %></span>
+    <span class="stat-label">Agencies</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number"><%= @event_count %></span>
+    <span class="stat-label">Events</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-number"><%= @agenda_count %></span>
+    <span class="stat-label">Documents</span>
+  </div>
+</div>
+
+<section aria-labelledby="agencies-heading">
+  <div class="section-header">
+    <h2 id="agencies-heading">Agencies</h2>
+    <%= link_to "Add Agency", new_admin_agency_path, class: "btn btn-primary" %>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Scraping</th>
+        <th scope="col">Last Scraped</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @agencies.each do |agency| %>
+        <tr>
+          <td><%= link_to agency.name, admin_agency_path(agency) %></td>
+          <td>
+            <% if agency.scrape_enabled? %>
+              <span class="badge badge-success">Enabled</span>
+            <% else %>
+              <span class="badge badge-muted">Disabled</span>
+            <% end %>
+          </td>
+          <td>
+            <% if agency.last_scraped_at %>
+              <time datetime="<%= agency.last_scraped_at.iso8601 %>">
+                <%= time_ago_in_words(agency.last_scraped_at) %> ago
+              </time>
+            <% else %>
+              Never
+            <% end %>
+          </td>
+          <td>
+            <%= button_to "Scrape Now", scrape_now_admin_agency_path(agency), class: "btn btn-sm" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="logs-heading">
+  <h2 id="logs-heading">Recent Scrape Logs</h2>
+
+  <% if @recent_logs.any? %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Agency</th>
+          <th scope="col">Type</th>
+          <th scope="col">Status</th>
+          <th scope="col">Found</th>
+          <th scope="col">Created</th>
+          <th scope="col">Updated</th>
+          <th scope="col">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_logs.each do |log| %>
+          <tr>
+            <td><%= log.agency.name %></td>
+            <td><%= log.job_type %></td>
+            <td>
+              <span class="badge badge-<%= log.success? ? 'success' : 'error' %>">
+                <%= log.status %>
+              </span>
+            </td>
+            <td><%= log.items_found %></td>
+            <td><%= log.items_created %></td>
+            <td><%= log.items_updated %></td>
+            <td>
+              <% if log.started_at %>
+                <time datetime="<%= log.started_at.iso8601 %>">
+                  <%= log.started_at.strftime("%b %-d, %-I:%M %p") %>
+                </time>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No scrape logs yet. Run a scrape to see results here.</p>
+  <% end %>
+</section>
