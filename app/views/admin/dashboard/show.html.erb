@@ -21,6 +21,7 @@
     <%= link_to "Add Agency", new_admin_agency_path, class: "btn btn-primary" %>
   </div>
 
+  <div class="table-wrapper">
   <table class="data-table">
     <thead>
       <tr>
@@ -63,7 +64,8 @@
   <h2 id="logs-heading">Recent Scrape Logs</h2>
 
   <% if @recent_logs.any? %>
-    <table class="data-table">
+    <div class="table-wrapper">
+  <table class="data-table">
       <thead>
         <tr>
           <th scope="col">Agency</th>
@@ -99,6 +101,7 @@
         <% end %>
       </tbody>
     </table>
+  </div>
   <% else %>
     <p>No scrape logs yet. Run a scrape to see results here.</p>
   <% end %>

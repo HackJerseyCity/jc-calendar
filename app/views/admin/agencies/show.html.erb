@@ -45,6 +45,7 @@
   <h2 id="logs-heading">Scrape History</h2>
 
   <% if @scrape_logs.any? %>
+    <div class="table-wrapper">
     <table class="data-table">
       <thead>
         <tr>
@@ -83,6 +84,7 @@
         <% end %>
       </tbody>
     </table>
+    </div>
   <% else %>
     <p>No scrape logs yet.</p>
   <% end %>
